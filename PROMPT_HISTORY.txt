@@ -1,0 +1,156 @@
+For this assignment I used Claude Sonnet 4.5 and I chose to use an iterative development prompting strategy, where I started with a basic prompt aligning with the base level i instruction, then I created future prompts for what modifications I wanted based off the game I recieved. I also spent a lot of the conversation working with the AI to figure out the how to run the game, where I was eventually able to make the game work using pygame. Additionally, one prompt I gave the AI which is not shown in this document is of me asking the AI to provide the text of my requests and the responses shown below.
+
+
+CROSSY ROAD GAME DEVELOPMENT CONVERSATION
+==========================================
+
+USER REQUEST 1:
+I want to create a Crossy Road-inspired game in Python with the core mechanics and aesthetic of the original as close as possible. I want it with cmu_graphics, and a 2D implementation is acceptable.
+
+CLAUDE RESPONSE:
+Created initial Crossy Road game with cmu_graphics featuring:
+- Infinite scrolling world with procedurally generated lanes
+- Three terrain types: Grass (safe), Roads (with cars), Rivers (with logs)
+- Smooth hopping movement with easing animations
+- Camera following player
+- Score tracking based on furthest distance
+- Collision detection
+- Blocky/voxel aesthetic matching Crossy Road
+- Controls: Arrow keys to move, R to restart
+
+---
+
+USER REQUEST 2:
+I want to make the game work for another python engine, not cmu_graphics
+
+CLAUDE RESPONSE:
+Converted the game to Pygame with all the same mechanics and features.
+Installation: pip install pygame
+Same gameplay, controls, and visual style maintained.
+
+---
+
+USER REQUEST 3:
+Go back to the original cmu_graphics file and do the following: from cmu_graphics import *
+### Your code goes here; if it contains a call to
+### runApp(), use the "CPCS Mode" starter code instead.
+cmu_graphics.run()
+
+CLAUDE RESPONSE:
+Updated cmu_graphics version to use proper structure with cmu_graphics.run() and added app.width/height in onAppStart().
+
+---
+
+USER ISSUE 1:
+Traceback error - ModuleNotFoundError: No module named 'cmu_graphics.shape_logic'
+
+CLAUDE RESPONSE:
+Identified issue: User has a cmu_graphics.py file that's part of pip package trying to import submodules.
+Reverted to use runApp() method instead.
+Explained the conflict between standalone cmu_graphics.py file and pip-installed package.
+
+---
+
+USER REQUEST 4:
+I want to utilize the cmu_graphics.py file for cmu graphics non pip
+
+CLAUDE RESPONSE:
+Updated to work with standalone cmu_graphics.py file.
+Instructions: Keep both files in same folder, use main() function pattern.
+
+---
+
+USER ISSUE 2:
+Still getting same ModuleNotFoundError about 'cmu_graphics.shape_logic'
+
+CLAUDE RESPONSE:
+Explained the user's cmu_graphics.py is from pip package, not standalone version.
+Provided two options:
+1. Install via pip: pip install cmu-graphics (and delete local file)
+2. Get actual standalone file from course materials
+
+---
+
+USER ISSUE 3:
+pip install cmu-graphics failed - pycairo dependency issues on Mac
+
+CLAUDE RESPONSE:
+Recommended using Pygame version instead as it's simpler.
+Provided Mac-specific installation fix:
+- brew install cairo pkg-config
+- Then pip install cmu-graphics
+
+---
+
+USER ISSUE 4:
+pygame already installed but getting ModuleNotFoundError when running
+
+CLAUDE RESPONSE:
+Identified multiple Python installations on Mac.
+Pygame installed for one Python but running with different Python.
+Suggested: python3 /path/to/file.py instead of /usr/local/bin/python3
+
+---
+
+USER ISSUE 5:
+pip3 show pygame shows "Package(s) not found"
+
+CLAUDE RESPONSE:
+Recommended installing pygame-ce (community edition) with pre-built wheels:
+pip3 install --user pygame-ce
+
+---
+
+USER ISSUE 6:
+Game runs but crashes immediately with KeyError: 1073741906
+
+CLAUDE RESPONSE:
+Fixed input handling bug - changed from keys.get() to direct indexing keys[pygame.K_UP]
+Updated to use pygame.key.get_pressed() properly.
+
+---
+
+USER ISSUE 7:
+Still crashes - AttributeError: 'pygame.key.ScancodeWrapper' object has no attribute 'get'
+
+CLAUDE RESPONSE:
+Fixed by removing .get() method calls and using direct indexing with pygame key constants.
+
+---
+
+USER REQUEST 5:
+The character should only start on a plain of grass not on the road or on a log/water. Also I want the game to go beyond the one stage and continue repeating as a normal game of crossy road would.
+
+CLAUDE RESPONSE:
+Fixed:
+1. Player now starts at row 0 which is guaranteed to be grass
+2. Game already had infinite generation built-in
+3. Prevented player from moving below row 0
+4. Adjusted terrain generation probabilities
+
+Updated both cmu_graphics and pygame versions.
+
+---
+
+USER REQUEST 6:
+We can ignore the cmu_graphics version to focus on the pygame version only from now on. The game doesn't adjust properly, when the character continues to go up it goes off the screen and eventually dies, also when the game starts there is a blue plain beneath it, there should only be grass plain and the character should start towards the bottom and move up, or towards the top and move down, not in the middle.
+
+CLAUDE RESPONSE:
+Major camera system overhaul:
+1. Player now starts at bottom of screen on grass (row 0)
+2. Fixed camera to keep player near bottom (4-5 rows from edge)
+3. World scrolls upward as player progresses
+4. Changed coordinate system: Row 0 at bottom, increases upward
+5. Removed blue background issue - grass shows at start
+6. Camera auto-scrolls to prevent player going off screen
+7. Infinite scrolling properly implemented
+
+Key technical changes:
+- Replaced worldRow system with worldRowOffset for proper scrolling
+- Updated draw() to calculate screen positions from bottom
+- Fixed drawPlayer() to position based on offset
+- Updated collision detection for new coordinate system
+- Auto-scroll triggers when player gets >4 rows from bottom
+
+
+
